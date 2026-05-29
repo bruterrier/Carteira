@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minha Carteira</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@300;400;500;600&family=Share+Tech+Mono&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #080808;
+      --card:    #111111;
+      --card2:   #161616;
+      --accent:  #dbfc00;
+      --text:    #F0F0F0;
+      --muted:   #555555;
+      --faint:   #252525;
+      --border:  rgba(255,255,255,0.07);
+      --border2: rgba(255,255,255,0.14);
+      --mono:    'Oxanium', sans-serif;
+      --tech:    'Share Tech Mono', monospace;
+      --sans:    'Barlow', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      background-image: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      padding: 2.5rem 1.25rem 8rem;
+    }
+
+    .app { max-width: 420px; margin: 0 auto; }
+
+    /* ── Header ─────────────────────────────────────── */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+    .brand {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 1.85rem;
+      line-height: 1.1;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.4rem;
+    }
+    .btn-eye {
+      background: none;
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--muted);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-eye:hover { border-color: var(--accent); color: var(--accent); }
+    .crosshair {
+      font-family: var(--tech);
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Wallet ─────────────────────────────────────── */
+    .wallet-block {
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .label {
+      font-family: var(--tech);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .wallet-amount {
+      display: flex;
+      align-items: baseline;
+      gap: 0.2rem;
+    }
+    .wallet-currency {
+      font-family: var(--mono);
+      font-weight: 300;
+      font-size: 1.1rem;
+      color: var(--muted);
+    }
+    .wallet-input {
+      background: transparent;
+      border: none;
+      font-family: var(--mono);
+      font-weight: 300;
+      font-size: 3rem;
+      color: var(--text);
+      outline: none;
+      width: 100%;
+      line-height: 1;
+    }
+    .wallet-input::placeholder { color: var(--faint); }
+    .wallet-sub {
+      font-family: var(--tech);
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+      letter-spacing: 0.06em;
+    }
+    .wallet-sub b { color: var(--text); font-weight: 400; }
+    .wallet-sub.negative b { color: #ff4444; }
+
+    .wallet-hidden .wallet-input,
+    .wallet-hidden .wallet-sub { filter: blur(8px); pointer-events: none; user-select: none; }
+    .wallet-input, .wallet-sub { transition: filter 0.2s; }
+
+    /* ── Card grid ──────────────────────────────────── */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      min-height: 160px;
+    }
+    .card.accent {
+      background: var(--accent);
+    }
+
+    .card-title-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--text);
+      outline: none;
+      line-height: 1.3;
+    }
+    .card.accent .card-title-input { color: var(--bg); }
+    .card-title-input::placeholder { color: var(--muted); }
+    .card.accent .card-title-input::placeholder { color: rgba(0,0,0,0.3); }
+
+    .card-bottom { margin-top: auto; padding-top: 1.5rem; }
+
+    .budget-label {
+      font-family: var(--tech);
+      font-size: 0.65rem;
+      margin-bottom: 0.3rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    .budget-input {
+      background: transparent;
+      border: none;
+      font-family: var(--mono);
+      font-weight: 300;
+      font-size: 1.6rem;
+      color: var(--text);
+      outline: none;
+      width: 100%;
+      line-height: 1;
+      padding: 0;
+      margin: 0;
+      height: auto;
+      display: block;
+    }
+    .budget-input::placeholder { color: var(--faint); }
+
+    .gastos-label {
+      font-family: var(--tech);
+      font-size: 0.65rem;
+      margin-bottom: 0.3rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.4);
+      margin-bottom: 0.25rem;
+    }
+    .gastos-num {
+      font-family: var(--mono);
+      font-weight: 300;
+      font-size: 1.6rem;
+      color: var(--bg);
+      line-height: 1;
+      display: block;
+    }
+    .session-pill {
+      margin-top: 0.4rem;
+    }
+    .pill {
+      font-family: var(--tech);
+      font-size: 0.58rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 4px;
+    }
+    .pill.ok   { background: rgba(0,0,0,0.15); color: rgba(0,0,0,0.55); }
+    .pill.warn { background: rgba(255,50,50,0.2); color: #ff4444; }
+
+    /* ── Chart ──────────────────────────────────────── */
+    .chart-block {
+      margin-bottom: 1.25rem;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 1.1rem;
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .chart-svg-wrap { width: 100%; }
+    #chartSvg { width: 100%; overflow: visible; }
+    .chart-empty {
+      font-family: var(--tech);
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 1.5rem 0;
+      letter-spacing: 0.1em;
+    }
+
+    /* ── Add form ───────────────────────────────────── */
+    .add-block {
+      margin-bottom: 1.25rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1.25rem;
+    }
+    .add-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .field {
+      flex: 1;
+      background: var(--card);
+      border: none;
+      border-radius: 10px;
+      padding: 0.7rem 0.9rem;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text);
+      outline: none;
+      min-width: 0;
+      transition: background 0.15s;
+    }
+    .field::placeholder { color: var(--muted); }
+    .field:focus { background: var(--card2); }
+    .field-amount {
+      width: 110px;
+      flex: none;
+      font-family: var(--mono);
+      font-weight: 400;
+    }
+    .btn-add {
+      width: 100%;
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      color: var(--bg);
+      font-family: var(--tech);
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn-add:hover  { opacity: 0.88; }
+    .btn-add:active { opacity: 0.72; }
+
+    /* ── Expense list ───────────────────────────────── */
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+    }
+    .btn-clear {
+      background: none;
+      border: none;
+      font-family: var(--tech);
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .btn-clear:hover { color: var(--text); }
+
+    .expense-list { display: flex; flex-direction: column; }
+
+    .expense-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      animation: fadein 0.15s ease;
+    }
+    @keyframes fadein { from { opacity:0; } to { opacity:1; } }
+
+    .exp-idx {
+      font-family: var(--tech);
+      font-size: 0.6rem;
+      color: var(--muted);
+      width: 18px;
+      flex-shrink: 0;
+    }
+    .exp-desc {
+      flex: 1;
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .exp-amount {
+      font-family: var(--mono);
+      font-weight: 300;
+      font-size: 0.95rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .btn-del {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.7rem;
+      padding: 2px 4px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      transition: color 0.15s;
+      font-family: var(--tech);
+    }
+    .btn-del:hover { color: #ff4444; }
+
+    .empty {
+      font-family: var(--tech);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+      padding: 2rem 0;
+    }
+
+    /* ── Bottom bar ─────────────────────────────────── */
+    .bottom-bar {
+      position: fixed;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 2.5rem);
+      max-width: 400px;
+      background: #111;
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      padding: 0.7rem 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .nav-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: var(--tech);
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 0.5rem 0.3rem;
+      border-radius: 8px;
+      transition: color 0.15s, background 0.15s;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+    }
+    .nav-btn:hover { color: var(--text); background: var(--faint); }
+    .nav-btn.primary {
+      background: var(--accent);
+      color: var(--bg);
+      flex: 1.5;
+    }
+    .nav-btn.primary:hover { opacity: 0.88; background: var(--accent); }
+    .nav-btn.primary:disabled { opacity: 0.4; cursor: default; }
+
+    /* ── Toast ──────────────────────────────────────── */
+    .toast {
+      display: none;
+      position: fixed;
+      bottom: 5.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-family: var(--tech);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.55rem 1.2rem;
+      border-radius: 6px;
+      z-index: 99;
+    }
+    .toast.ok   { display:block; background:var(--accent); color:var(--bg); }
+    .toast.err  { display:block; background:#ff4444;        color:#fff; }
+    .toast.info { display:block; background:var(--card2);   color:var(--text); border:1px solid var(--border2); }
+
+    /* ── Config ─────────────────────────────────────── */
+    .config-wrap {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .config-toggle {
+      background: none; border: none;
+      font-family: var(--tech);
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .config-toggle:hover { color: var(--text); }
+    .config-body { display:none; margin-top:0.85rem; }
+    .config-body.open { display:block; }
+    .config-hint { font-family:var(--tech); font-size:0.62rem; color:var(--muted); margin-top:0.4rem; line-height:1.6; letter-spacing:0.04em; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header class="header">
+    <div>
+      <div class="crosshair" style="margin-bottom:0.5rem;">+ SYS.WALLET</div>
+      <div class="brand">Minha<br>carteira</div>
+    </div>
+    <div class="header-right">
+      <button class="btn-eye" id="btnEye" title="Ocultar">👁</button>
+      <div class="crosshair">[ V.1.0 ]</div>
+    </div>
+  </header>
+
+  <!-- Wallet -->
+  <div class="wallet-block" id="walletBlock">
+    <div class="label">Saldo na carteira</div>
+    <div class="wallet-amount">
+      <span class="wallet-currency">R$</span>
+      <input class="wallet-input" id="globalBalance" type="text" inputmode="numeric" placeholder="0">
+    </div>
+    <div class="wallet-sub" id="globalAfter">Após gastos hoje — <b>—</b></div>
+  </div>
+
+  <!-- Cards -->
+  <div class="grid-2">
+
+    <div class="card">
+      <div class="label">Sessão</div>
+      <input class="card-title-input" id="sessionTitle" type="text" placeholder="Título">
+      <div class="session-pill" id="sessionPill"></div>
+      <div class="card-bottom" style="padding-top:2.5rem;">
+        <div class="budget-label">Orçamento</div>
+        <input class="budget-input" id="dailyBudget" type="text" inputmode="numeric" placeholder="0">
+      </div>
+    </div>
+
+    <div class="card accent">
+      <div class="gastos-label">Gastos</div>
+      <div class="card-bottom">
+        <div class="gastos-label">Total</div>
+        <div class="gastos-num" id="totalSpent">0</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Chart -->
+  <div class="chart-block">
+    <div class="chart-header">
+      <div class="label">Distribuição de gastos</div>
+      <div class="crosshair">[ LIVE ]</div>
+    </div>
+    <div class="chart-svg-wrap" id="chartWrap">
+      <div class="chart-empty" id="chartEmpty">— sem dados —</div>
+      <svg id="chartSvg" style="display:none;" height="90"></svg>
+    </div>
+  </div>
+
+  <!-- Add -->
+  <div class="add-block">
+    <div class="label" style="margin-bottom:0.75rem;">Registrar gasto</div>
+    <div class="add-row">
+      <input class="field" id="expDesc" type="text" placeholder="Tipo">
+      <input class="field field-amount" id="expAmount" type="text" inputmode="numeric" placeholder="0,00">
+    </div>
+    <button class="btn-add" id="btnAdd">+ Adicionar</button>
+  </div>
+
+  <!-- List -->
+  <div class="list-header">
+    <div class="label">Histórico</div>
+    <button class="btn-clear" id="btnClear">Limpar tudo</button>
+  </div>
+  <div class="expense-list" id="expenseList">
+    <div class="empty">— nenhum gasto —</div>
+  </div>
+
+  <!-- Config -->
+  <div class="config-wrap">
+    <button class="config-toggle" id="configToggle">⚙ Google Sheets config</button>
+    <div class="config-body" id="configBody">
+      <div class="label" style="margin-bottom:0.4rem;">URL do Apps Script</div>
+      <input class="field" id="scriptUrl" type="url" placeholder="https://script.google.com/macros/s/..." style="width:100%;">
+      <div class="config-hint">Cole a URL gerada ao publicar o script na planilha.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Bottom bar -->
+<div class="bottom-bar">
+  <button class="nav-btn" id="btnNewSession">Nova sessão</button>
+  <button class="nav-btn primary" id="btnExport">↗ Exportar</button>
+  <a class="nav-btn" href="https://docs.google.com/spreadsheets/d/1MWSIG0fjX2fupveGkZFihlSkke2pkOXldhm5s6KqA0U/edit" target="_blank">Planilha</a>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const DEFAULT = { globalBalance:'', sessionTitle:'', dailyBudget:'', expenses:[] };
+  let S = DEFAULT;
+  try { const d = localStorage.getItem('carteira-v1'); if(d) S = JSON.parse(d); } catch(e) {}
+  const save = () => localStorage.setItem('carteira-v1', JSON.stringify(S));
+
+  // Currency mask helpers
+  const maskCurrency = raw => {
+    // raw = digits only string
+    const digits = raw.replace(/\D/g, '');
+    if (!digits) return '';
+    const num = parseInt(digits, 10);
+    return (num / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+
+  const parseVal = s => {
+    if (!s && s !== 0) return 0;
+    // Remove everything except digits and comma/dot
+    const v = String(s).replace(/[^\d,.]/g, '');
+    if (!v) return 0;
+    // If formatted as pt-BR mask (e.g. "45,98" or "1.234,56")
+    if (v.includes(',')) {
+      return parseFloat(v.replace(/\./g, '').replace(',', '.')) || 0;
+    }
+    return parseFloat(v) || 0;
+  };
+
+  const applyMask = (input) => {
+    const digits = input.value.replace(/\D/g, '');
+    input.value = maskCurrency(digits);
+  };
+  const brl = n => Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  // ── Chart ──────────────────────────────────────────
+  const renderChart = (expenses) => {
+    const empty = document.getElementById('chartEmpty');
+    const svg   = document.getElementById('chartSvg');
+    if(!expenses.length){ empty.style.display='block'; svg.style.display='none'; return; }
+    empty.style.display = 'none';
+    svg.style.display   = 'block';
+
+    const items  = expenses.slice(0,8).reverse();
+    const vals   = items.map(e => parseVal(e.amount));
+    const maxVal = Math.max(...vals, 1);
+    const w      = svg.parentElement.clientWidth || 360;
+    const h      = 90;
+    const barW   = Math.floor((w - (items.length-1)*6) / items.length);
+    const maxBarH = 60;
+    const baseY  = h - 20;
+
+    let markup = '';
+    items.forEach((e, i) => {
+      const x     = i * (barW + 6);
+      const barH  = Math.max(3, Math.round((vals[i]/maxVal) * maxBarH));
+      const y     = baseY - barH;
+      const color = i === items.length-1 ? '#dbfc00' : 'rgba(255,255,255,0.18)';
+      const label = (e.desc||'').slice(0,6);
+      markup += `<rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="3" fill="${color}"/>`;
+      markup += `<text x="${x + barW/2}" y="${baseY+13}" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="#555">${label}</text>`;
+    });
+
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.innerHTML = markup;
+  };
+
+  // ── Render ─────────────────────────────────────────
+  const render = () => {
+    document.getElementById('globalBalance').value = S.globalBalance;
+    document.getElementById('sessionTitle').value  = S.sessionTitle;
+    document.getElementById('dailyBudget').value   = S.dailyBudget;
+
+    const globalBal   = parseVal(S.globalBalance);
+    const dailyBudget = parseVal(S.dailyBudget);
+    const totalSpent  = S.expenses.reduce((a,e)=>a+parseVal(e.amount),0);
+    const sessBalance = dailyBudget - totalSpent;
+    const globalAfter = globalBal - totalSpent;
+
+    document.getElementById('totalSpent').textContent = brl(totalSpent);
+
+    const pillEl = document.getElementById('sessionPill');
+    pillEl.innerHTML = dailyBudget>0
+      ? `<span class="pill ${sessBalance>=0?'ok':'warn'}">${sessBalance>=0?'No orçamento':'Estourado'}</span>`
+      : '';
+
+    const gaEl = document.getElementById('globalAfter');
+    if(S.globalBalance!==''){
+      gaEl.innerHTML = `Após gastos hoje — <b>R$\u00a0${brl(globalAfter)}</b>`;
+      gaEl.className = 'wallet-sub'+(globalAfter<0?' negative':'');
+    } else {
+      gaEl.innerHTML = 'Após gastos hoje — <b>—</b>';
+      gaEl.className = 'wallet-sub';
+    }
+
+    const listEl = document.getElementById('expenseList');
+    if(!S.expenses.length){
+      listEl.innerHTML = '<div class="empty">— nenhum gasto —</div>';
+    } else {
+      listEl.innerHTML = S.expenses.map((e,i)=>`
+        <div class="expense-item">
+          <span class="exp-idx">${String(i+1).padStart(2,'0')}</span>
+          <span class="exp-desc">${esc(e.desc||'Gasto')}</span>
+          <span class="exp-amount">R$\u00a0${brl(parseVal(e.amount))}</span>
+          <button class="btn-del" onclick="removeExpense(${i})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    renderChart(S.expenses);
+  };
+
+  const addExpense = () => {
+    const desc   = document.getElementById('expDesc').value.trim();
+    const amount = parseVal(document.getElementById('expAmount').value);
+    if(!amount||amount<=0){ document.getElementById('expAmount').focus(); return; }
+    S.expenses.unshift({desc:desc||'Gasto',amount});
+    document.getElementById('expDesc').value='';
+    document.getElementById('expAmount').value='';
+    document.getElementById('expDesc').focus();
+    save(); render();
+  };
+
+  window.removeExpense = i => { S.expenses.splice(i,1); save(); render(); };
+
+  // Currency mask on input
+  const maskField = (id, onUpdate) => {
+    document.getElementById(id).addEventListener('input', e => {
+      applyMask(e.target);
+      onUpdate(e.target.value);
+    });
+  };
+
+  maskField('expAmount', () => {});
+  maskField('dailyBudget', v => { S.dailyBudget = v; save(); render(); });
+  maskField('globalBalance', v => { S.globalBalance = v; save(); render(); });
+  document.getElementById('sessionTitle').addEventListener('input', e=>{S.sessionTitle=e.target.value;save();});
+  document.getElementById('btnAdd').addEventListener('click',addExpense);
+  document.getElementById('expAmount').addEventListener('keydown',e=>{if(e.key==='Enter')addExpense();});
+  document.getElementById('expDesc').addEventListener('keydown',  e=>{if(e.key==='Enter')document.getElementById('expAmount').focus();});
+
+  document.getElementById('btnClear').addEventListener('click',()=>{
+    if(!S.expenses.length) return;
+    if(confirm('Limpar todos os gastos?')){ S.expenses=[]; save(); render(); }
+  });
+  document.getElementById('btnNewSession').addEventListener('click',()=>{
+    if(confirm('Nova sessão? Gastos apagados, saldo geral mantido.')){
+      S={...DEFAULT,globalBalance:S.globalBalance}; save(); render();
+    }
+  });
+
+  let hidden=false;
+  document.getElementById('btnEye').addEventListener('click',()=>{
+    hidden=!hidden;
+    document.getElementById('walletBlock').classList.toggle('wallet-hidden',hidden);
+    document.getElementById('globalBalance').disabled=hidden;
+    document.getElementById('btnEye').textContent=hidden?'🙈':'👁';
+  });
+
+  document.getElementById('scriptUrl').value=localStorage.getItem('carteira-script-url')||'';
+  document.getElementById('configToggle').addEventListener('click',()=>document.getElementById('configBody').classList.toggle('open'));
+  document.getElementById('scriptUrl').addEventListener('input',e=>localStorage.setItem('carteira-script-url',e.target.value.trim()));
+
+  const showToast=(msg,type)=>{
+    const t=document.getElementById('toast');
+    t.textContent=msg; t.className='toast '+type;
+    setTimeout(()=>{t.className='toast';},3500);
+  };
+
+  document.getElementById('btnExport').addEventListener('click',async()=>{
+    const url=(localStorage.getItem('carteira-script-url')||'').trim();
+    if(!url){document.getElementById('configBody').classList.add('open');showToast('Cole a URL do Apps Script abaixo','info');return;}
+    if(!S.expenses.length){showToast('Nenhum gasto para exportar','info');return;}
+    const btn=document.getElementById('btnExport');
+    btn.disabled=true; btn.textContent='Enviando…';
+    try {
+      await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          sessionTitle:S.sessionTitle||'Sem título',
+          dailyBudget:parseVal(S.dailyBudget),
+          totalSpent:S.expenses.reduce((a,e)=>a+parseVal(e.amount),0),
+          expenses:S.expenses, exportedAt:new Date().toISOString()
+        })
+      });
+      showToast('Dados enviados','ok');
+    } catch(err){ showToast('Erro ao conectar','err'); }
+    finally { btn.disabled=false; btn.textContent='↗ Exportar'; }
+  });
+
+  render();
+  window.addEventListener('resize', ()=>renderChart(S.expenses));
+</script>
+</body>
+</html>
